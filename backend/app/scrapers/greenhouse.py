@@ -33,3 +33,25 @@ def normalize_job(job: dict) -> dict:
         "department": None,
         "url": job.get("absolute_url"),
     }
+
+
+def normalize_jobs(payload: dict) -> list[dict]:
+    raw_jobs = payload.get("jobs")
+
+    if not isinstance(raw_jobs, list):
+        raise ValueError("GreenHouse response must contain a jobs list")
+
+    normalized_jobs = []
+    seen_ids = set()
+
+    for raw_job in raw_jobs:
+        normalized_job = normalize_job(raw_job)
+        job_id = normalized_job["external_job_id"]
+
+        if job_id in seen_ids:
+            continue
+
+        seen_ids.add(job_id)
+        normalized_jobs.append(normalized_job)
+
+    return normalized_jobs
