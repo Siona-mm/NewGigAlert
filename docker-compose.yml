@@ -18,6 +18,16 @@ services:
       - .env
     depends_on:
       - db
+    
+  test:
+    build:
+      context: ./backend
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: python -m pytest
+    profiles:
+      - test
 
 volumes:
   postgres_data:
