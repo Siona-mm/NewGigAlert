@@ -2,3 +2,6 @@ fastapi
 uvicorn[standard]
 requests
 pytest
+sqlalchemy
+alembic
+psycopg[binary]

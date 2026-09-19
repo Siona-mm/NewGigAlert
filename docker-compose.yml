@@ -28,6 +28,8 @@ services:
     command: python -m pytest
     profiles:
       - test
+    env_file:
+      - .env
 
 volumes:
   postgres_data:
