@@ -2,16 +2,13 @@ from sqlalchemy import select
 
 from app.models import Company, JobPosting
 from app.services.job_sync import sync_jobs
+from conftest import make_test_company
+
 
 
 def test_sync_jobs_first_scrape_marks_everything_new(session):
     # Arrange
-    company = Company(
-        name="Test Co",
-        careers_url="https://boards.greenhouse.io/testco",
-    )
-    session.add(company)
-    session.commit()
+    company = make_test_company(session)
 
     scraped_jobs = [
         {
@@ -58,12 +55,7 @@ def test_sync_jobs_first_scrape_marks_everything_new(session):
 
 def test_sync_jobs_second_identical_scrape_creates_no_new_jobs(session):
     # Arrange
-    company = Company(
-        name="Test Co",
-        careers_url="https://boards.greenhouse.io/testco",
-    )
-    session.add(company)
-    session.commit()
+    company = make_test_company(session)
 
     
 
@@ -113,12 +105,7 @@ def test_sync_jobs_second_identical_scrape_creates_no_new_jobs(session):
 
 def test_sync_jobs_missing_job_marked_inactive(session):
     #Arrange
-    company = Company(
-        name="Test Co",
-        careers_url="https://boards.greenhouse.io/testco",
-    )
-    session.add(company)
-    session.commit()
+    company = make_test_company(session)
 
     
 
