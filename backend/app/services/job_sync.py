@@ -9,7 +9,7 @@ def sync_jobs(
     session: Session,
     company: Company,
     scraped_jobs: list[dict],
-) -> None:
+) -> int:
     now = datetime.now(timezone.utc)
 
     existing_jobs = session.scalars(
@@ -24,6 +24,8 @@ def sync_jobs(
     }
 
     seen_external_ids = set()
+
+    new_jobs_count = 0
 
     for scraped_job in scraped_jobs:
         seen_external_ids.add(scraped_job["external_job_id"])
@@ -51,8 +53,11 @@ def sync_jobs(
                 )
             )
 
+            new_jobs_count+=1
+
     for external_id, job in existing_by_external_id.items():
         if external_id not in seen_external_ids:
             job.is_active=False
         
-        
+
+    return new_jobs_count
