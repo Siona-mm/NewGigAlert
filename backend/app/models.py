@@ -29,6 +29,11 @@ class Company(Base):
         nullable=True,
     )
 
+    board_token: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+    )
+
     robots_allowed: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
