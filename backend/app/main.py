@@ -27,6 +27,16 @@ class JobPostingResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     #qiky rresht ma mundeson mi lexu atributet prsh si .atributi
 
+class CompanyResponse(BaseModel):
+    id: int
+    name: str
+    careers_url: str
+    ats_platform: str | None
+    board_token: str
+    is_active: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -60,3 +70,31 @@ def create_company(request: CreateCompanyRequest, session: Session = Depends(get
     job_responses = [JobPostingResponse.model_validate(job) for job in jobs]
 
     return job_responses
+
+
+@app.get("/companies")
+def list_companies(session: Session = Depends(get_db)):
+
+    companies = session.scalars(
+        select(Company)
+    ).all()
+
+    company_responses = [CompanyResponse.model_validate(company) for company in companies]
+
+    return company_responses
+
+@app.get("/companies/{company_id}/jobs")
+def list_company_jobs(company_id: int, session: Session = Depends(get_db)):
+
+    company = session.get(Company, company_id)
+
+    if company is None:
+        raise HTTPException(status_code=404, detail="Company not found")
+    
+    company_jobs = session.scalars(
+        select(JobPosting).where(JobPosting.company_id==company_id)
+    ).all()
+
+    company_job_responses = [JobPostingResponse.model_validate(company_job) for company_job in company_jobs]
+
+    return company_job_responses
