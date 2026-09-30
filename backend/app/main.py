@@ -98,3 +98,15 @@ def list_company_jobs(company_id: int, session: Session = Depends(get_db)):
     company_job_responses = [JobPostingResponse.model_validate(company_job) for company_job in company_jobs]
 
     return company_job_responses
+
+@app.delete("/companies/{company_id}", status_code=204)
+def delete_company(company_id: int, session: Session = Depends(get_db)):
+    company = session.get(Company, company_id)
+    
+    if company is None:
+        raise HTTPException(status_code=404, detail="Company not found")
+
+    session.delete(company)
+    session.commit()
+
+   
