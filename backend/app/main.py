@@ -3,7 +3,8 @@ from sqlalchemy.orm import Session
 from fastapi import Depends
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
-from .models import Company, JobPosting
+from datetime import datetime
+from .models import Company, JobPosting, ScrapeRun
 
 from .db import get_db
 from .services.scrape_runner import run_scrape_for_company
@@ -34,6 +35,18 @@ class CompanyResponse(BaseModel):
     ats_platform: str | None
     board_token: str
     is_active: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+class ScrapeRunResponse(BaseModel):
+    id: int
+    company_id: int
+    started_at: datetime
+    finished_at: datetime | None
+    status: str
+    jobs_found: int | None
+    new_jobs: int | None
+    error_message: str | None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -109,4 +122,23 @@ def delete_company(company_id: int, session: Session = Depends(get_db)):
     session.delete(company)
     session.commit()
 
-   
+
+@app.get("/scrape_runs")
+def list_scrape_runs(session: Session = Depends(get_db)):
+    scrape_runs = session.scalars(select(ScrapeRun)).all()
+
+    scrape_run_responses = [ScrapeRunResponse.model_validate(run) for run in scrape_runs]
+
+    return scrape_run_responses
+
+
+@app.post("/companies/{company_id}/scrape")
+def run_manual_scrape(company_id: int, session: Session = Depends(get_db)):
+    company = session.get(Company, company_id)
+
+    if company is None:
+        raise HTTPException(status_code=404, detail="Company not found")
+
+    scrape_run = run_scrape_for_company(session, company)
+
+    return ScrapeRunResponse.model_validate(scrape_run)
