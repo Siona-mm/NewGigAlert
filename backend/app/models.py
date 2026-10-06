@@ -59,6 +59,11 @@ class Company(Base):
         server_default=func.now(),
     )
 
+    notify_email: Mapped[str] = mapped_column(
+        String(254),
+        nullable=False,
+    )
+
     job_postings: Mapped[list["JobPosting"]] = relationship(
         back_populates="company",
     )
@@ -66,6 +71,8 @@ class Company(Base):
     scrape_runs: Mapped[list["ScrapeRun"]] = relationship(
         back_populates="company",
     )
+
+
 
 class JobPosting(Base):
     __tablename__ = "job_postings"
