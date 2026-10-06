@@ -26,6 +26,7 @@ app.add_middleware(
 
 class CreateCompanyRequest(BaseModel):
     careers_url: str
+    notify_email: str
 
 class JobPostingResponse(BaseModel):
     title: str
@@ -44,6 +45,7 @@ class CompanyResponse(BaseModel):
     ats_platform: str | None
     board_token: str
     is_active: bool
+    notify_email: str
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -78,6 +80,7 @@ def create_company(request: CreateCompanyRequest, session: Session = Depends(get
         careers_url=request.careers_url,
         ats_platform=ats_platform,
         board_token=board_token,
+        notify_email=request.notify_email,
     )
 
     session.add(company)
