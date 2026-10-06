@@ -21,7 +21,7 @@ def notify_new_jobs(session: Session, company: Company) -> None:
             job.notified = True
     else:
         subject, body = format_new_jobs_email(company, jobs)
-        send_email(subject, body)
+        send_email(subject, body, company)
 
         for job in jobs:
             job.notified = True

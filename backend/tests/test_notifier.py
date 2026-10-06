@@ -31,7 +31,6 @@ def test_get_unnotified_jobs_returns_only_unnotified(session):
     sync_jobs(session, company, scraped_jobs)
     session.commit()
 
-    #Qitu oe boj mark manualisht ni Job, tu ja bo notified=True
     all_jobs = session.scalars(
         select(JobPosting).where(JobPosting.company_id == company.id)
     ).all()
@@ -115,6 +114,8 @@ def test_format_new_jobs_email_builds_subject_and_body():
 
 def test_send_email_calls_smtp_with_correct_message(monkeypatch):
     # Arrange
+    company = Company(notify_email="test@example.com")
+
     sent_messages = []
 
     class FakeSMTP:
@@ -136,8 +137,9 @@ def test_send_email_calls_smtp_with_correct_message(monkeypatch):
     monkeypatch.setattr("app.services.notifier.smtplib.SMTP_SSL", FakeSMTP)
 
     # Act
-    send_email("Test Subject", "Test Body")
+    send_email("Test Subject", "Test Body", company)
 
     # Assert
     assert len(sent_messages) == 1
     assert sent_messages[0]["Subject"] == "Test Subject"
+    assert sent_messages[0]["To"] == "test@example.com"

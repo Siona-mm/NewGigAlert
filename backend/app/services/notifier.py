@@ -35,12 +35,12 @@ def check_number_of_scrapes(session: Session, company: Company) -> int:
 
     return number_of_scrapes
 
-def send_email(subject: str, body: str) -> None:
+def send_email(subject: str, body: str, company: Company) -> None:
     
     message = EmailMessage()
     message["Subject"] = subject
     message["From"] = SMTP_EMAIL
-    message["To"] = SMTP_EMAIL
+    message["To"] = company.notify_email
     message.set_content(body)
 
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
