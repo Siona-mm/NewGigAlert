@@ -10,15 +10,14 @@ from app.models import Company
 def session():
     engine = create_engine(DATABASE_URL)
     connection = engine.connect()
-    transaction = connection.begin()  # outer transaction
-
+    transaction = connection.begin() 
     SessionLocal = sessionmaker(bind=connection)
     db_session = SessionLocal()
 
     yield db_session
 
     db_session.close()
-    transaction.rollback()  # undoes everything, even committed changes
+    transaction.rollback()  
     connection.close()
 
 
@@ -27,6 +26,7 @@ def make_test_company(session, **overrides):
         "name": "Test Co",
         "careers_url": "https://boards.greenhouse.io/testco",
         "board_token": "testco",
+        "notify_email": "test@example.com",
     }
     defaults.update(overrides)
     company = Company(**defaults)

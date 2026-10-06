@@ -15,7 +15,6 @@ def test_notify_new_jobs_first_scrape_marks_notified_without_sending_email(
     # Arrange
     company = make_test_company(session)
 
-    # Exactly one scrape_runs row -> this is "the first scrape"
     session.add(
         ScrapeRun(
             company_id=company.id,
@@ -39,8 +38,8 @@ def test_notify_new_jobs_first_scrape_marks_notified_without_sending_email(
 
     emails_sent = []
 
-    def fake_send_email(subject, body):
-        emails_sent.append((subject, body))
+    def fake_send_email(subject, body, company):
+        emails_sent.append((subject, body, company))
 
     monkeypatch.setattr(
         notification_runner_module, "send_email", fake_send_email
@@ -64,7 +63,6 @@ def test_notify_new_jobs_later_scrape_sends_email_and_marks_notified(
     # Arrange
     company = make_test_company(session)
 
-    # Two scrape_runs rows -> this is NOT the first scrape
     session.add(
         ScrapeRun(
             company_id=company.id,
@@ -95,8 +93,8 @@ def test_notify_new_jobs_later_scrape_sends_email_and_marks_notified(
 
     emails_sent = []
 
-    def fake_send_email(subject, body):
-        emails_sent.append((subject, body))
+    def fake_send_email(subject, body, company):
+        emails_sent.append((subject, body, company))
 
     monkeypatch.setattr(
         notification_runner_module, "send_email", fake_send_email
@@ -107,8 +105,9 @@ def test_notify_new_jobs_later_scrape_sends_email_and_marks_notified(
 
     # Assert
     assert len(emails_sent) == 1
-    subject, body = emails_sent[0]
+    subject, body, sent_company = emails_sent[0]
     assert "Backend Engineer" in body
+    assert sent_company.notify_email == "test@example.com"
 
     job = session.scalars(
         select(JobPosting).where(JobPosting.company_id == company.id)
