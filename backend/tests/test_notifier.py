@@ -64,7 +64,7 @@ def test_check_number_of_scrapes_returns_correct_count(session):
         ScrapeRun(
             company_id=company.id,
             started_at=datetime.now(timezone.utc),
-            status="success",
+            status="failed",
         )
     )
     session.add(
@@ -81,7 +81,7 @@ def test_check_number_of_scrapes_returns_correct_count(session):
     number_of_scrapes = check_number_of_scrapes(session, company)
 
     #Assert
-    assert number_of_scrapes == 2
+    assert number_of_scrapes == 1
 
 
 
