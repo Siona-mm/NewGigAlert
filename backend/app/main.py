@@ -1,18 +1,29 @@
+from backend.app.services.notification_runner import notify_new_jobs
 from fastapi import FastAPI, HTTPException
 from sqlalchemy.orm import Session
+from contextlib import asynccontextmanager
 from fastapi import Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from datetime import datetime
 from .models import Company, JobPosting, ScrapeRun
+from .services.scheduler import scheduler
 
 from .db import get_db
 from .services.scrape_runner import run_scrape_for_company
 
 from .ats_detector import detect_ats
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler.start()
+    yield
+    scheduler.shutdown()
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 app.add_middleware(
@@ -87,6 +98,8 @@ def create_company(request: CreateCompanyRequest, session: Session = Depends(get
     session.commit()
 
     scrape_run = run_scrape_for_company(session, company)
+
+    notify_new_jobs(session, company)
 
     jobs = session.scalars(
         select(JobPosting).where(JobPosting.company_id == company.id)

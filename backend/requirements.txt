@@ -5,3 +5,4 @@ pytest
 sqlalchemy
 alembic
 psycopg[binary]
+apscheduler
