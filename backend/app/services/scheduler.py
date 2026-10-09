@@ -35,5 +35,5 @@ def run_daily_scrapes() -> None:
         session.close()
 
 
-scheduler = BackgroundScheduler()
+scheduler = BackgroundScheduler(timezone="Europe/Belgrade")
 scheduler.add_job(run_daily_scrapes, "cron", hour=16, minute=00)

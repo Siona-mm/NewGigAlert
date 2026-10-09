@@ -28,7 +28,7 @@ def check_number_of_scrapes(session: Session, company: Company) -> int:
     scrapes = session.scalars(
         select(ScrapeRun).where(
             ScrapeRun.company_id == company.id
-        )
+        ).where(ScrapeRun.status == 'success')
     ).all()
 
     number_of_scrapes = len(scrapes)
