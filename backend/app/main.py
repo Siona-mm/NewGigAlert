@@ -1,4 +1,4 @@
-from backend.app.services.notification_runner import notify_new_jobs
+from .services.notification_runner import notify_new_jobs
 from fastapi import FastAPI, HTTPException
 from sqlalchemy.orm import Session
 from contextlib import asynccontextmanager
