@@ -27,6 +27,7 @@ def make_test_company(session, **overrides):
         "careers_url": "https://boards.greenhouse.io/testco",
         "board_token": "testco",
         "notify_email": "test@example.com",
+        "ats_platform": "greenhouse",
     }
     defaults.update(overrides)
     company = Company(**defaults)
