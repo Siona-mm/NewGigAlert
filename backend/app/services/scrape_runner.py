@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from ..models import Company, ScrapeRun
-from ..scrapers.greenhouse import fetch_jobs, normalize_jobs
+from ..scrapers import greenhouse, lever
 from .job_sync import sync_jobs
 
 USER_AGENT = (
@@ -11,20 +11,30 @@ USER_AGENT = (
     "(personal use; contact: https://github.com/Siona-mm/NewGigAlert)"
 )
 
+SCRAPERS = {
+    "greenhouse": greenhouse,
+    "lever": lever,
+}
+
 
 def run_scrape_for_company(session: Session, company: Company) -> ScrapeRun:
     started_at = datetime.now(timezone.utc)
 
     try:
-        payload = fetch_jobs(company.board_token, USER_AGENT)
-        jobs = normalize_jobs(payload)
+        scraper = SCRAPERS.get(company.ats_platform)
+
+        if scraper is None:
+            raise ValueError(f"Unsupported ATS: {company.ats_platform}")
+
+        payload = scraper.fetch_jobs(company.board_token, USER_AGENT)
+        jobs = scraper.normalize_jobs(payload)
         new_job_count = sync_jobs(session, company, jobs)
 
         scrape_run = ScrapeRun(
             company_id=company.id,
             started_at=started_at,
             finished_at=datetime.now(timezone.utc),
-            status='success',       
+            status='success',
             jobs_found=len(jobs),
             new_jobs=new_job_count,
             error_message=None,
@@ -35,7 +45,7 @@ def run_scrape_for_company(session: Session, company: Company) -> ScrapeRun:
             company_id=company.id,
             started_at=started_at,
             finished_at=datetime.now(timezone.utc),
-            status='blocked',       
+            status='blocked',
             jobs_found=None,
             new_jobs=None,
             error_message=f"Blocked by robots.txt: {error}",
@@ -46,7 +56,7 @@ def run_scrape_for_company(session: Session, company: Company) -> ScrapeRun:
             company_id=company.id,
             started_at=started_at,
             finished_at=datetime.now(timezone.utc),
-            status='error',       
+            status='error',
             jobs_found=None,
             new_jobs=None,
             error_message=f"Error occured: {error}",

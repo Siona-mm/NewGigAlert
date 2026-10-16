@@ -66,10 +66,12 @@ class Company(Base):
 
     job_postings: Mapped[list["JobPosting"]] = relationship(
         back_populates="company",
+        cascade="all, delete-orphan",
     )
 
     scrape_runs: Mapped[list["ScrapeRun"]] = relationship(
         back_populates="company",
+        cascade="all, delete-orphan",
     )
 
 
