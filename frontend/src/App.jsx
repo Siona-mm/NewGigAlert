@@ -1,0 +1,24 @@
+import { useState } from 'react'
+import Window from './components/Window'
+
+export default function App() {
+
+    const [activeTab, setActiveTab] = useState('companies')
+  return (
+    <div className="min-h-dvh flex justify-center sm:items-center sm:p-6">
+      <Window title="NewGigAlert">
+        <div className="flex gap-1 pl-1 z-10">
+            <button onClick={() => setActiveTab('companies')} className={`tab-btn ${activeTab === 'companies' ? 'active' : ''}`}>Companies</button>
+            <button onClick={() => setActiveTab('add')} className={`tab-btn ${activeTab === 'add' ? 'active' : ''}`}>Add Company</button>
+            <button onClick={() => setActiveTab('log')} className={`tab-btn ${activeTab === 'log' ? 'active' : ''}`}>Activity Log</button>
+        </div>
+
+        <div className="outer-panel-border bg-[#bfbfbf] p-4 flex-1 -mt-[2px]">
+            {activeTab === 'companies'&& <p>companies go here</p>}
+            {activeTab === 'add'&& <p>add companies go here</p>}
+            {activeTab === 'log'&& <p>log go here</p>}
+        </div>
+      </Window>
+    </div>
+  )
+}
