@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Window from './components/Window'
 import CompanyList from './components/CompanyList'
+import AddCompany from './components/AddCompany'
 
 export default function App() {
 
@@ -16,7 +17,7 @@ export default function App() {
 
         <div className="outer-panel-border bg-[#bfbfbf] p-4 flex-1 -mt-[2px]">
             {activeTab === 'companies'&& <CompanyList/>}
-            {activeTab === 'add'&& <p>add companies go here</p>}
+            {activeTab === 'add' && <AddCompany onAdded={() => setActiveTab('companies')} />}
             {activeTab === 'log'&& <p>log go here</p>}
         </div>
       </Window>
