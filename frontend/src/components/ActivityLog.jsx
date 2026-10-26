@@ -6,8 +6,7 @@ const STATUS_STYLES = {
   error: 'text-red-700',
 }
 
-// The API sends UTC timestamps without a timezone marker.
-// Add one so the browser converts to the viewer's local time.
+
 function formatTime(iso) {
   const withZone = /Z|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + 'Z'
   return new Date(withZone).toLocaleString()
