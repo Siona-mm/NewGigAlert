@@ -86,6 +86,16 @@ def create_company(request: CreateCompanyRequest, session: Session = Depends(get
 
     ats_platform, board_token = detection
 
+    existing = session.scalars(               
+        select(Company).where(
+            Company.ats_platform == ats_platform,
+            Company.board_token == board_token,
+        )
+    ).first()
+
+    if existing is not None:
+        raise HTTPException(status_code=409, detail="Company already added")
+
     company = Company(
         name=board_token,
         careers_url=request.careers_url,
