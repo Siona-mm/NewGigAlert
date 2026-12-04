@@ -7,12 +7,17 @@ def build_robots_url(target_url: str)->str:
     return f"{parsed_url.scheme}://{parsed_url.netloc}/robots.txt"
 
 def fetch_robots_txt(robots_url: str, user_agent: str)->str:
-    response = requests.get(
-        robots_url,
-        headers={"User-Agent": user_agent},
-        timeout=10,
-    )
-    response.raise_for_status()
+    try:
+        response = requests.get(
+            robots_url,
+            headers={"User-Agent": user_agent},
+            timeout=10,
+        )
+        response.raise_for_status()
+    except requests.RequestException as error:
+        raise PermissionError(
+            f"Could not verify robots.txt policy at {robots_url}; scrape blocked: {error}"
+        ) from error
     return response.text
 
 def is_scraping_allowed(target_url: str, user_agent: str)->bool:
