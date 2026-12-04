@@ -132,20 +132,27 @@ def list_companies(session: Session = Depends(get_db)):
     return company_responses
 
 @app.get("/companies/{company_id}/jobs")
-def list_company_jobs(company_id: int, session: Session = Depends(get_db)):
+def list_company_jobs(
+    company_id: int,
+    search: str | None = None,
+    session: Session = Depends(get_db),
+):
 
     company = session.get(Company, company_id)
 
     if company is None:
         raise HTTPException(status_code=404, detail="Company not found")
     
-    company_jobs = session.scalars(
-        select(JobPosting).where(JobPosting.company_id==company_id)
-    ).all()
+    jobs_query = select(JobPosting).where(
+        JobPosting.company_id == company_id,
+        JobPosting.is_active.is_(True),
+    )
 
-    company_job_responses = [JobPostingResponse.model_validate(company_job) for company_job in company_jobs]
+    if search and search.strip():
+        jobs_query = jobs_query.where(JobPosting.title.ilike(f"%{search.strip()}%"))
 
-    return company_job_responses
+    company_jobs = session.scalars(jobs_query.order_by(JobPosting.title)).all()
+    return [JobPostingResponse.model_validate(job) for job in company_jobs]
 
 @app.delete("/companies/{company_id}", status_code=204)
 def delete_company(company_id: int, session: Session = Depends(get_db)):
@@ -175,5 +182,24 @@ def run_manual_scrape(company_id: int, session: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Company not found")
 
     scrape_run = run_scrape_for_company(session, company)
+    email_sent = 0
+    email_error = False
+    if scrape_run.status == "success":
+        try:
+            email_sent = notify_new_jobs(session, company)
+            notification_message = (
+                f"Email sent for {email_sent} new role(s)."
+                if email_sent
+                else "No email sent: no new roles, or this was the initial scrape."
+            )
+        except Exception as error:
+            email_error = True
+            notification_message = f"Scrape succeeded, but email delivery failed: {error}"
+    else:
+        notification_message = "No email sent because the scrape did not succeed."
 
-    return ScrapeRunResponse.model_validate(scrape_run)
+    response = ScrapeRunResponse.model_validate(scrape_run).model_dump()
+    response["email_sent"] = email_sent > 0
+    response["email_error"] = email_error
+    response["notification_message"] = notification_message
+    return response

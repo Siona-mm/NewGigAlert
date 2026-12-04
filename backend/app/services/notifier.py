@@ -7,8 +7,8 @@ from ..models import Company, JobPosting, ScrapeRun
 
 
 
-SMTP_EMAIL = os.environ["SMTP_EMAIL"]
-SMTP_PASSWORD = os.environ["SMTP_PASSWORD"]
+SMTP_EMAIL = os.getenv("SMTP_EMAIL", "")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 
 
 def get_unnotified_jobs(session: Session, company: Company) -> list[JobPosting]:
@@ -36,7 +36,10 @@ def check_number_of_scrapes(session: Session, company: Company) -> int:
     return number_of_scrapes
 
 def send_email(subject: str, body: str, company: Company) -> None:
-    
+
+    if not SMTP_EMAIL or not SMTP_PASSWORD:
+        raise RuntimeError("SMTP_EMAIL and SMTP_PASSWORD must be configured")
+
     message = EmailMessage()
     message["Subject"] = subject
     message["From"] = SMTP_EMAIL
@@ -56,4 +59,3 @@ def format_new_jobs_email(company: Company, jobs: list[JobPosting]) -> tuple[str
     body = "\n".join(lines)
 
     return subject, body
-    
