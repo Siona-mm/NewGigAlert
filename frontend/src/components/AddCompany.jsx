@@ -1,4 +1,5 @@
 import {useState} from "react";
+import { playUiSound } from '../utils/uiSounds'
 
 export default function AddCompany({onAdded}){
     const [url, setUrl] = useState('')
@@ -20,6 +21,7 @@ export default function AddCompany({onAdded}){
 
             if(!res.ok) {
                 const data = await res.json().catch(() => ({}))
+                playUiSound('click-error.wav')
                 setError(typeof data.detail === 'string' ? data.detail : `Request failed (${res.status})`)
                 return
             }
@@ -28,6 +30,7 @@ export default function AddCompany({onAdded}){
             setEmail('')
             onAdded()
         } catch {
+            playUiSound('click-error.wav')
             setError('Could not reach the server')
         } finally {
             setLoading(false)
@@ -36,7 +39,7 @@ export default function AddCompany({onAdded}){
 
     return(
         <div className="fieldset-border p-3.5 pt-2 relative mt-1 flex flex-col gap-2">
-            <div className="absolute -top-3 left-2 bg-[#bfbfbf] px-1 text-xs">Company Area</div>
+            <div className="xp-group-label absolute -top-3 left-2 bg-[#c0c0c0] px-1 text-xs">Company Area</div>
 
             <label htmlFor="url" className="text-xs mt-3">Careers Page URL</label>
             <div className="retro-bevel-inset px-2 py-1">
@@ -46,7 +49,7 @@ export default function AddCompany({onAdded}){
                 value={url}
                 onChange={e => setUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full bg-transparent text-xs outline-none"
+                className="w-full bg-transparent text-xs outline-none xp-mono"
                 />
             </div>
 
@@ -62,7 +65,7 @@ export default function AddCompany({onAdded}){
                 />
             </div>
 
-            {error && <p className="text-xs text-red-700">{error}</p>}
+            {error && <p className="text-xs text-red-700 xp-mono">{error}</p>}
 
             <div className="pt-6 flex justify-end gap-2">
             <button
