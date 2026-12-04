@@ -15,6 +15,29 @@ button, input, select, textarea {
   border-top-right-radius: 14px;
 }
 
+.window-header button[aria-label="Minimize"],
+.window-header button[aria-label="Maximize"] {
+  position: relative;
+}
+
+.window-header button[aria-label="Minimize"]::before {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  height: 2px;
+  background: #000;
+  content: "";
+}
+
+.window-header button[aria-label="Maximize"]::before {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #000;
+  border-top-width: 2px;
+  content: "";
+}
+
 .retro-bevel-outset {
   border-top: 2px solid #ffffff;
   border-left: 2px solid #ffffff;
@@ -58,16 +81,18 @@ button, input, select, textarea {
   border-top: 2px solid #ffffff;
   border-left: 2px solid #ffffff;
   border-right: 2px solid #555555;
-  border-bottom: none;
+  border-bottom: 2px solid #555555;
   font-size: 11px;
   padding: 3px 10px;
   cursor: pointer;
 }
 .tab-btn.active {
-  font-weight: bold;
-  border-bottom: 2px solid #bfbfbf;
+  position: relative;
+  z-index: 3;
+  font-weight: normal;
+  border-bottom: none;
+  background-color: #bfbfbf;
   margin-bottom: -2px;
-  z-index: 10;
 }
 
 ::-webkit-scrollbar { width: 12px; }
@@ -77,4 +102,26 @@ button, input, select, textarea {
   border: 2px solid #ffffff;
   border-right-color: #555;
   border-bottom-color: #555;
+}
+
+@media (min-width: 640px) {
+  .app-window {
+    width: 100%;
+    max-width: none;
+    height: calc(100dvh - 48px);
+    min-height: min(520px, calc(100dvh - 48px));
+  }
+}
+
+@media (max-width: 639px) {
+  .app-window {
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+  }
+
+  .outer-panel-border {
+    min-height: 0;
+    overflow: hidden;
+  }
 }
