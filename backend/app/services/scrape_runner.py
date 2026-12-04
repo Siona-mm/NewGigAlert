@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from ..models import Company, ScrapeRun
-from ..scrapers import greenhouse, lever
+from ..scrapers import ashby, greenhouse, lever, smartrecruiters, workable
 from .job_sync import sync_jobs
 
 USER_AGENT = (
@@ -14,6 +14,9 @@ USER_AGENT = (
 SCRAPERS = {
     "greenhouse": greenhouse,
     "lever": lever,
+    "ashby": ashby,
+    "smartrecruiters": smartrecruiters,
+    "workable": workable,
 }
 
 
