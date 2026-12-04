@@ -8,17 +8,19 @@ from .notifier import (
     send_email,
 )
 
-def notify_new_jobs(session: Session, company: Company) -> None:
+def notify_new_jobs(session: Session, company: Company) -> int:
     jobs = get_unnotified_jobs(session, company)
 
     if not jobs:
-        return
+        return 0
 
     number_of_scrapes = check_number_of_scrapes(session, company)
 
     if number_of_scrapes == 1:
         for job in jobs:
             job.notified = True
+        session.commit()
+        return 0
     else:
         subject, body = format_new_jobs_email(company, jobs)
         send_email(subject, body, company)
@@ -27,3 +29,4 @@ def notify_new_jobs(session: Session, company: Company) -> None:
             job.notified = True
             
     session.commit()
+    return len(jobs)
