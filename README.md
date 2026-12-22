@@ -32,22 +32,8 @@ The goal is not to crawl every careers site on the internet. NewGigAlert focuses
 
 ## Architecture
 
-```text
-React dashboard
-      |
-      v
-FastAPI service ---> PostgreSQL
-      |                  ^
-      v                  |
-ATS detection ---> ATS scrapers
-                         |
-              job sync and scrape history
-                         |
-                         v
-                 email notifications
+<img width="470" height="596" alt="NewGigAlert drawio" src="https://github.com/user-attachments/assets/41b71139-29ff-4f5c-83c2-7906a81f666e" />
 
-APScheduler ---> daily scrape and notification runs
-```
 
 The API coordinates company setup, scraping, persistence, and notifications. PostgreSQL stores companies, job postings, and scrape runs. The frontend calls the API to display and manage that data.
 
