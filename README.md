@@ -32,7 +32,8 @@ The goal is not to crawl every careers site on the internet. NewGigAlert focuses
 
 ## Architecture
 
-<img width="470" height="596" alt="NewGigAlert drawio" src="https://github.com/user-attachments/assets/41b71139-29ff-4f5c-83c2-7906a81f666e" />
+<img width="1132" height="283" alt="NewGigAlert drawio (1)" src="https://github.com/user-attachments/assets/1ef207f5-e0a3-457e-bf86-d7e133e0e8fe" />
+
 
 
 The API coordinates company setup, scraping, persistence, and notifications. PostgreSQL stores companies, job postings, and scrape runs. The frontend calls the API to display and manage that data.
